@@ -1,0 +1,14 @@
+{
+  "framework": "nextjs",
+  "functions": {
+    "src/app/api/documents/[id]/preview/[page]/route.ts": {
+      "maxDuration": 30
+    },
+    "src/app/api/documents/route.ts": {
+      "maxDuration": 30
+    },
+    "src/app/api/documents/[id]/download/route.ts": {
+      "maxDuration": 30
+    }
+  }
+}
