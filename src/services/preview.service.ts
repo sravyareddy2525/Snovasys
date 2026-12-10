@@ -1,5 +1,3 @@
-import sharp from "sharp";
-import * as mupdf from "mupdf";
 import type { DocumentRecord } from "@/types";
 
 const TEXT_LINES_PER_PAGE = 55;
@@ -13,7 +11,8 @@ function escapeXml(str: string): string {
     .replace(/'/g, "&apos;");
 }
 
-function getPdfPageCount(buffer: Buffer): number {
+async function getPdfPageCount(buffer: Buffer): Promise<number> {
+  const mupdf = await import("mupdf");
   const pdfDoc = mupdf.Document.openDocument(buffer, "application/pdf");
   try {
     return Math.max(1, pdfDoc.countPages());
@@ -22,10 +21,10 @@ function getPdfPageCount(buffer: Buffer): number {
   }
 }
 
-export function getDocumentPageCount(
+export async function getDocumentPageCount(
   doc: DocumentRecord,
   plaintext: Buffer
-): number {
+): Promise<number> {
   if (doc.mime_type === "text/plain") {
     const lines = plaintext.toString("utf8").split(/\r?\n/);
     return Math.max(1, Math.ceil(lines.length / TEXT_LINES_PER_PAGE));
@@ -56,6 +55,7 @@ async function applyWatermarkOverlay(
   watermarkText: string,
   maxWidth = 1400
 ): Promise<Buffer> {
+  const sharp = (await import("sharp")).default;
   const base = sharp(imageBuffer)
     .rotate()
     .resize({ width: maxWidth, height: 2000, fit: "inside", withoutEnlargement: true });
@@ -123,6 +123,7 @@ export async function renderSafePreview(params: {
   }
 
   // application/pdf: server-side rasterisation via MuPDF WASM (never sends raw PDF bytes)
+  const mupdf = await import("mupdf");
   const pdfDoc = mupdf.Document.openDocument(plaintext, "application/pdf");
   let totalPages = 1;
   let rawPagePng: Buffer;

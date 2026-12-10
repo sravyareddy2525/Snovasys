@@ -41,6 +41,10 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   outputFileTracingRoot: path.resolve(__dirname),
   serverExternalPackages: ["argon2", "pg", "sharp", "mupdf"],
+  outputFileTracingIncludes: {
+    "/api/documents/[id]/preview/[page]": ["./node_modules/mupdf/dist/**/*"],
+    "/api/documents/[id]/view": ["./node_modules/mupdf/dist/**/*"],
+  },
   async headers() {
     return [
       {

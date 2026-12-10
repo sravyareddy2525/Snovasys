@@ -156,7 +156,7 @@ export async function initiateAuthorizedView(params: {
     decision.document.encryption_tag
   );
 
-  const totalPages = getDocumentPageCount(decision.document, plaintext);
+  const totalPages = await getDocumentPageCount(decision.document, plaintext);
 
   return {
     viewSessionId,
